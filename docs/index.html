@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+  <title>CHP · Siyasi Distopya Dizisi</title>
+  <style>
+    /* — RESET & BASE — */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: #0b0e14;
+      color: #e8edf5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .container {
+      max-width: 1440px;
+      width: 100%;
+    }
+
+    /* — HEADER — */
+    .site-header {
+      text-align: center;
+      padding: 2rem 0 1.8rem;
+      border-bottom: 2px solid #2a313c;
+      margin-bottom: 2rem;
+    }
+    .site-header h1 {
+      font-size: clamp(2rem, 8vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #e63946, #f4a261);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(230,57,70,0.15);
+    }
+    .site-header .sub {
+      font-size: clamp(0.9rem, 2.5vw, 1.4rem);
+      color: #9aa8b9;
+      margin-top: 0.4rem;
+      font-style: italic;
+    }
+    .site-header .tagline {
+      font-size: clamp(0.75rem, 1.6vw, 1rem);
+      color: #6c7a8d;
+      margin-top: 0.3rem;
+      border-top: 1px dashed #2a313c;
+      padding-top: 0.6rem;
+      display: inline-block;
+    }
+    .site-header .channel {
+      display: inline-block;
+      margin-top: 0.5rem;
+      background: #1e2530;
+      padding: 0.2rem 1.5rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      color: #f4a261;
+      letter-spacing: 1px;
+      border: 1px solid #f4a26133;
+    }
+
+    /* — FİLTRE — */
+    .filter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem 0.8rem;
+      margin-bottom: 2rem;
+      padding: 0.3rem 0;
+    }
+    .filter-btn {
+      background: #1e2530;
+      border: 1px solid #323c4a;
+      color: #b0c0d0;
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s ease;
+      letter-spacing: 0.3px;
+    }
+    .filter-btn:hover {
+      background: #2a3442;
+      border-color: #e63946;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .filter-btn.active {
+      background: #e63946;
+      border-color: #e63946;
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(230,57,70,0.35);
+    }
+
+    /* — KART GRİD — */
+    .episode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.8rem;
+      margin-bottom: 2.5rem;
+    }
+    .episode-card {
+      background: #141b24;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #26303d;
+      transition: 0.3s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.6);
+    }
+    .episode-card:hover {
+      transform: translateY(-8px);
+      border-color: #e63946;
+      box-shadow: 0 14px 30px rgba(230,57,70,0.2);
+    }
+
+    /* — AFİŞ (thumbnail placeholder) — */
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(145deg, #1f2937, #111820);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 700;
+      color: #3d4b5e;
+      position: relative;
+      border-bottom: 2px solid #26303d;
+      background-image: radial-gradient(circle at 30% 40%, #2a3442 0%, #0b0e14 90%);
+    }
+    .card-thumb .season-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #f4a261;
+      letter-spacing: 1px;
+      border: 1px solid #f4a26155;
+    }
+    .card-thumb .chapter-tag {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: #e63946cc;
+      padding: 0.2rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(2px);
+    }
+    .card-thumb .thumb-icon {
+      font-size: 4rem;
+      opacity: 0.3;
+      text-shadow: 0 0 20px #e6394633;
+    }
+
+    .card-body {
+      padding: 1rem 1.2rem 1.2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-body .ep-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f0f4fa;
+      line-height: 1.3;
+      margin-bottom: 0.2rem;
+    }
+    .card-body .ep-meta {
+      font-size: 0.75rem;
+      color: #8a9aad;
+      margin-bottom: 0.5rem;
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .card-body .ep-meta span {
+      background: #1f2937;
+      padding: 0.1rem 0.7rem;
+      border-radius: 30px;
+    }
+    .card-body .ep-excerpt {
+      font-size: 0.85rem;
+      color: #b8c7db;
+      line-height: 1.5;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-body .click-hint {
+      margin-top: 0.7rem;
+      font-size: 0.65rem;
+      color: #6c7a8d;
+      text-align: right;
+      border-top: 1px solid #1f2937;
+      padding-top: 0.5rem;
+    }
+
+    /* — PAGINATION — */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .page-btn {
+      background: #1e2530;
+      border: 1px solid #323c4a;
+      color: #b0c0d0;
+      padding: 0.35rem 1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+      min-width: 2.6rem;
+      text-align: center;
+    }
+    .page-btn:hover {
+      background: #2a3442;
+      border-color: #f4a261;
+      color: #fff;
+    }
+    .page-btn.active-page {
+      background: #f4a261;
+      border-color: #f4a261;
+      color: #0b0e14;
+    }
+    .page-btn.disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* — MODAL — */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #141b24;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 32px;
+      padding: 2rem 2.2rem;
+      border: 1px solid #2f3b4b;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.9);
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.3s ease;
+    }
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: none;
+      border: none;
+      color: #9aa8b9;
+      font-size: 2rem;
+      cursor: pointer;
+      padding: 0 0.2rem;
+      transition: 0.2s;
+      z-index: 2;
+    }
+    .modal-close:hover { color: #e63946; transform: rotate(90deg); }
+    .modal-box .modal-season {
+      font-size: 0.8rem;
+      color: #f4a261;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+    .modal-box .modal-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #f0f4fa;
+      line-height: 1.2;
+      margin-bottom: 0.2rem;
+    }
+    .modal-box .modal-chapter {
+      font-size: 0.9rem;
+      color: #8a9aad;
+      margin-bottom: 1.2rem;
+      background: #1f2937;
+      display: inline-block;
+      padding: 0.2rem 1.2rem;
+      border-radius: 40px;
+    }
+    .modal-box .modal-body {
+      color: #cbd8e8;
+      line-height: 1.8;
+      font-size: 1rem;
+      white-space: pre-wrap;
+      border-top: 1px solid #26303d;
+      padding-top: 1.2rem;
+    }
+    .modal-box .modal-body strong { color: #f4a261; }
+
+    /* — ANİMASYON — */
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes slideUp { from { transform:translateY(40px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+    /* — SCROLL — */
+    .modal-box::-webkit-scrollbar { width: 6px; }
+    .modal-box::-webkit-scrollbar-track { background: #1e2530; border-radius:10px; }
+    .modal-box::-webkit-scrollbar-thumb { background: #e63946; border-radius:10px; }
+
+    /* — RESPONSIVE — */
+    @media (max-width: 600px) {
+      .episode-grid { grid-template-columns:1fr; gap:1.2rem; }
+      .modal-box { padding:1.5rem; }
+      .filter-btn { padding:0.3rem 0.9rem; font-size:0.75rem; }
+      .page-btn { padding:0.25rem 0.7rem; font-size:0.7rem; min-width:2.2rem; }
+    }
+    @media (min-width: 1200px) {
+      .episode-grid { grid-template-columns: repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <header class="site-header">
+    <h1>CHP · SİYASİ DİSTOPYA</h1>
+    <div class="sub">“Statüko Ortağının Perde Arkası”</div>
+    <div class="tagline">⚡ 18 Sezon · 2002–2026 · Gerçek muhalefet değil, meşrulaştırma sanatı</div>
+    <div class="channel">📺 Sözcü TV · Her gün her saat</div>
+  </header>
+
+  <nav class="filter-nav" id="filterNav"></nav>
+  <div class="episode-grid" id="episodeGrid"></div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <div class="modal-season" id="modalSeason">S00</div>
+    <div class="modal-title" id="modalTitle">Bölüm Adı</div>
+    <div class="modal-chapter" id="modalChapter">Chapter</div>
+    <div class="modal-body" id="modalBody">Detaylar...</div>
+  </div>
+</div>
+
+<script>
+// —————————————————————————————————————————————————
+//  VERİ – Tam Kronoloji (hicivli)
+// —————————————————————————————————————————————————
+const episodes = [
+  // S1 (2002)
+  { sezon:1, bolum:1, baslik:"Deprem ve Çöküş", chapter:"Tek: Yüzde 10'un Laneti", ozet:"CHP %19.39 oyla barajı geçer ama AKP'nin ezici çoğunluğu karşısında etkisiz kalır.", detay:"3 Kasım 2002. CHP, 'ana muhalefet' rolünü üstlenir ama aslında AKP'ye ilk büyük meşruiyet armağanını verir. Baykal'ın kürsüdeki titrek elleri, partinin 'etkisiz muhalefet' rolüne bürünüşünün ilk perdesidir." },
+  { sezon:1, bolum:4, baslik:"Seçim Hezimeti", chapter:"Tek: Yüzde 19'un Yalnızlığı", ozet:"CHP, kendi tabanını bile ikna edemeyen bir muhalefet portresi çizer.", detay:"Oy oranı düşerken AKP'nin meşruiyeti pekişir. CHP, 'ana muhalefet' unvanını taşımayı sürdürür ama hiçbir somut engel çıkarmaz. Statüko korunur." },
+
+  // S2 (2004)
+  { sezon:2, bolum:1, baslik:"Ankara Savaşı", chapter:"Tek: Melih Gökçek'in Kalesi", ozet:"CHP, Ankara'da ezici bir yenilgi alır, AKP'nin yerel hakimiyetini meşrulaştırır.", detay:"28 Mart 2004. Melih Gökçek karşısında alınan yenilgi, CHP'nin başkentteki kan kaybını gösterir. Parti, seçim itirazlarını büyütmez." },
+
+  // S3 (2007)
+  { sezon:3, bolum:1, baslik:"367 Şoku", chapter:"Çift: Anayasa Mahkemesi / Gül'ün Çıkışı", ozet:"CHP, cumhurbaşkanlığı krizinde AKP'ye karşı tavır alır ama sonuçta Gül'ün seçilmesine zemin hazırlar.", detay:"2007 cumhurbaşkanlığı seçim sürecinde CHP'nin 367 oy şartı ısrarı, krizi derinleştirir. Abdullah Gül'ün cumhurbaşkanı seçilmesi, CHP'nin etkisiz muhalefetinin bir sonucudur." },
+  { sezon:3, bolum:3, baslik:"Mitingler ve Ulus", chapter:"Tek: Cumhuriyet Mitingleri", ozet:"CHP, cumhuriyet mitinglerinde kalabalık toplar ama siyasi sonuç çıkarmaz.", detay:"22 Temmuz 2007 seçimlerinde CHP %20.88 oy alır. Mitinglerdeki kalabalık, siyasi bir kazanıma dönüşmez; AKP oylarını artırır." },
+
+  // S4 (2009)
+  { sezon:4, bolum:1, baslik:"Kapatma Davası", chapter:"Çift: Başsavcı'nın İddianamesi / Laiklik Karşıtı Faaliyetler", ozet:"AKP'nin kapatılma davasında CHP etkisiz kalır, partinin meşruiyeti pekişir.", detay:"2008-2009. CHP laiklik vurgusu yapar ama sürecin sonunda AKP kapatılmaz. CHP, bu hukuk mücadelesinde sessiz kalarak AKP'nin meşruiyetine katkı sunar." },
+
+  // S5 (2011)
+  { sezon:5, bolum:2, baslik:"Kılıçdaroğlu Debut", chapter:"Tek: Beşiktaş Mitingi", ozet:"Yeni lider, umut vaat eder ama AKP karşısında net bir vizyon sunamaz.", detay:"12 Haziran 2011. Kemal Kılıçdaroğlu'nun ilk büyük çıkışı. CHP oylarını %25.98'e çıkarsa da, bu enerji somut bir muhalefet stratejisine dönüşmez. AKP iktidarı sorgulanmaz." },
+
+  // S6 (2013)
+  { sezon:6, bolum:7, baslik:"Gezi Direnişi", chapter:"Çift: Çapulcu Rüzgarı / Taksim Dayanışması", ozet:"CHP, Gezi'ye mesafeli durarak halk hareketini zayıflatır, AKP'ye alan açar.", detay:"28 Mayıs - Haziran 2013. CHP, sokaktaki muhalefeti sahiplenmez, 'provokasyon' söylemine yakın durur. Devletle arasına mesafe koyar, direnişi etkisizleştirir. AKP, bu sayede direnişi bastırır." },
+  { sezon:6, bolum:9, baslik:"Kavala ve Taksim Gecesi", chapter:"Tek: 'Siz de Buradasınız'", ozet:"Kemal Bey'in sözü, CHP'nin iktidarla ilişkisini gözler önüne serer.", detay:"Kavala tutuklamalarına 'çok yönlü' yaklaşan CHP, yargı bağımsızlığına dair güçlü bir savunma yapmaz. AKP'nin adalet algısına meşruiyet kazandırır." },
+
+  // S7 (2014)
+  { sezon:7, bolum:1, baslik:"Yerel Seçim Hezimeti", chapter:"Tek: Mansur'un Kaybettiği Gece", ozet:"CHP, Ankara'daki ince farkı itiraz etmeyerek kabullenir, AKP rahatlar.", detay:"30 Mart 2014. Mansur Yavaş'ın kaybının ardından CHP, seçim güvenliği tartışmasını büyütmez. AKP başkenti rahatça korur." },
+  { sezon:7, bolum:8, baslik:"Cumhurbaşkanlığı Adaylığı", chapter:"Çift: Ekmeleddin'in Çıkışı / Ortak Aday Krizi", ozet:"CHP, kendi adayını çıkarmayıp İhsanoğlu'nda karar kılarak muhalefeti dağıtır.", detay:"Ağustos 2014. CHP, MHP ile ortak aday olarak Ekmeleddin İhsanoğlu'nu çıkarır. Bu strateji, muhalefeti zayıflatır ve Erdoğan'ın cumhurbaşkanı seçilmesini kolaylaştırır." },
+
+  // S8 (2015 Haziran)
+  { sezon:8, bolum:3, baslik:"Koalisyon Hayalleri", chapter:"Çift: AKP'nin Kaybı / Bahçeli'nin 'Hayır'ı", ozet:"CHP, koalisyon görüşmelerinde etkisiz kalır, AKP'ye erken seçim fırsatı verir.", detay:"7 Haziran 2015. AKP çoğunluğu kaybeder ama CHP koalisyon masasında pazarlık gücü gösteremez. Bahçeli'nin reddi, CHP'nin de işine gelir; koalisyon kurulsa CHP iktidar ortağı olacaktı. Statüko korunur." },
+
+  // S9 (2015 Kasım)
+  { sezon:9, bolum:2, baslik:"Koalisyon Görüşmeleri", chapter:"Tek: Sarı Uzun Masa'daki Boş Koltuk", ozet:"CHP, masada boş koltuk bırakarak AKP'ye erken seçim dayanağı sunar.", detay:"Ağustos-Eylül 2015. Koalisyon kurulamaz, erken seçim kararı alınır. CHP'nin masadan eli boş kalkması, AKP'ye tek başına iktidar için fırsat verir." },
+  { sezon:9, bolum:5, baslik:"Küskünlerin Dönüşü", chapter:"Tek: Oy Vermeyen Seçmenin Cezası", ozet:"CHP, tabanındaki hayal kırıklığını yönetemezken AKP oylarını artırır.", detay:"1 Kasım 2015. CHP %25.3'te kalır, AKP yeniden tek başına iktidar olur. Parti içi muhalefet, dışarıya 'karışıklık' görüntüsü verir; AKP istikrar söylemiyle beslenir." },
+
+  // S10 (2016)
+  { sezon:10, bolum:4, baslik:"15 Temmuz Gecesi", chapter:"Çift: Köprüdeki Tanklar / Meclis'in Bombalanması", ozet:"CHP, darbe gecesi demokrasi vurgusu yapar ama OHAL'de AKP'nin tüm KHK'larına sessiz kalır.", detay:"15 Temmuz 2016. CHP demokrasi nöbetlerinde yer alır ama OHAL döneminde AKP'nin çıkardığı tüm KHK'lara karşı etkili bir muhalefet sergilemez. KHK'lar 'kabul edilemez' dense de, hiçbir hukuki itiraz geliştirilmez." },
+  { sezon:10, bolum:11, baslik:"KHK Fırtınası", chapter:"Tek: Kemal Bey'in İmzalamadığı Zarf", ozet:"CHP, KHK'lara karşı basın açıklaması yapar ama Anayasa Mahkemesi'ne başvurmaz.", detay:"2016-2017. CHP, KHK'ları eleştirir ama süreci etkisizleştirecek hiçbir adım atmaz. AKP'nin OHAL düzenlemeleri sorunsuzca yürür." },
+
+  // S11 (2017)
+  { sezon:11, bolum:3, baslik:"MHP İttifakı", chapter:"Tek: Bahçeli'nin Evet Demesi", ozet:"CHP, MHP'nin AKP ile nikâhına karşı etkili bir cephe oluşturamaz.", detay:"Şubat 2017. MHP'nin 'Evet' kararına CHP'den sönük tepki gelir. Cumhur İttifakı'nın temelleri, CHP'nin sessizliğiyle atılır." },
+  { sezon:11, bolum:6, baslik:"Referandum Kampanyası", chapter:"Çift: Hayır Cephesi / Sarı Basın Kartı", ozet:"CHP 'Hayır' der ama kampanyayı yürütürken AKP'nin sistem değişikliğine meşruiyet kazandırır.", detay:"16 Nisan 2017. Referandumda 'Hayır' kampanyası yürütülür, ancak parti içi çekişmeler ve etkisiz strateji, 'Evet' kampanyasının galip gelmesine zemin hazırlar. Yeni sistem, CHP'nin etkisiz itirazlarıyla taçlanır." },
+
+  // S12 (2017 – Haziran)
+  { sezon:12, bolum:9, baslik:"Tutuklamalar ve İsyan", chapter:"Tek: Enis Berberoğlu'nun Tutuklanması", ozet:"CHP'li vekilin tutuklanması, Adalet Yürüyüşü'nün fitilini ateşler.", detay:"14 Haziran 2017. Berberoğlu kararı, CHP'yi harekete geçirir ama bu hareket, yargıya güveni sarsmak yerine, AKP'nin 'yargı bağımsızlığı' söylemini güçlendirir." },
+  { sezon:12, bolum:12, baslik:"Yürüyüş Kararı", chapter:"Tek: Ankara Garı'ndaki İlk Adım", ozet:"Kılıçdaroğlu'nun yürüyüş kararı, siyasi bir eylemden çok televizyon şovu olarak planlanır.", detay:"15 Haziran 2017. Parti içinde yürüyüşün ne kadar 'sembolik' olacağı konuşulur. AKP, bu yürüyüşü 'demokrasi göstergesi' olarak kendi meşruiyetine yorar." },
+
+  // S13 (2017 – Yürüyüş)
+  { sezon:13, bolum:1, baslik:"Adalet Yürüyüşü (Kısım 1)", chapter:"Çift: Sıcak Asfalt ve 450 KM / Mola Verilen İlçeler", ozet:"450 km'lik yürüyüş, siyasi bir sonuç çıkarmaz; sadece AKP'ye 'hoşgörü' imajı kazandırır.", detay:"15 Haziran - 8 Temmuz 2017. Yürüyüş boyunca CHP, iktidarın hiçbir somut adımını zorlamaz. Su ikramları, mola fotoğrafları ile sınırlı kalır. AKP, bu eylemi 'sistem içi' bir hareket olarak selamlar." },
+  { sezon:13, bolum:2, baslik:"Adalet Yürüyüşü (Kısım 2)", chapter:"Tek: Maltepe'deki Dev Buluşma", ozet:"Maltepe'deki kalabalık, CHP'nin en büyük gösterisi olur ama AKP iktidarını sarsmaz.", detay:"9 Temmuz 2017. 1 milyon kişi toplanır, Kılıçdaroğlu 'Adalet' diye haykırır, ama ertesi gün hiçbir şey değişmez. AKP, bu kalabalığı 'demokratik olgunluk' olarak sunar." },
+
+  // S14 (2018) – Sizin verdiğiniz sezon
+  { sezon:14, bolum:1, baslik:"Erken Seçim Alarmı", chapter:"Tek: Meclis'in Fesih Tartışması", ozet:"CHP, erken seçim kararına karşı çıkmak yerine, süreci AKP'nin istediği gibi yönetir.", detay:"Nisan 2018. Meclis'teki fesih tartışmalarında CHP, 'hayır' dese de, fiilen seçim takvimine uyum sağlar. AKP, erken seçimle meşruiyetini tazeler." },
+  { sezon:14, bolum:2, baslik:"Aday Belirleme Krizi", chapter:"Çift: Kemal Bey Aday mı? / Muharrem İnce", ozet:"CHP, aday belirlemede iç çatışma yaşar, bu da AKP'ye avantaj sağlar.", detay:"Mayıs 2018. Kılıçdaroğlu ve İnce arasındaki gizli oylama, parti içi bölünmeyi dışarıya yansıtır. AKP, bu kargaşayı kendi lehine kullanır." },
+  { sezon:14, bolum:3, baslik:"Muharrem İnce'nin Mitingleri", chapter:"Tek: Söğütözü'ndeki Çılgın Kalabalık", ozet:"İnce'nin coşkusu CHP'yi canlandırır gibi olur ama sonuçta AKP'ye karşı bir tehdit oluşturamaz.", detay:"Haziran 2018. Mitinglerdeki 'Hadi' çıkışları, CHP'ye heyecan verse de, kampanya stratejisi AKP'yi hedef almaktan çok, iç hesaplaşmaya odaklanır." },
+  { sezon:14, bolum:4, baslik:"Cumhur İttifakı'nın Kuruluşu", chapter:"Tek: Bahçeli'nin Televizyon Konuşması", ozet:"CHP, İttifak'a karşı tek başına kalır ve bu ittifakı meşrulaştıracak hiçbir argüman geliştirmez.", detay:"Şubat 2018. Bahçeli'nin 'Evet' açıklamasına CHP'den gelen tepki sönüktür. AKP-MHP nikâhı, CHP'nin sessizliğiyle resmileşir." },
+  { sezon:14, bolum:5, baslik:"Mutlak Butlan", chapter:"Tek (3 Perde): Mühürsüz Oy / Saat 21.00 / Ankara Gecesi", ozet:"CHP, seçim itirazlarını sadece gösteriş için yapar; aslında yenilgiyi kabullenir ve AKP'nin zaferini meşrulaştırır.", detay:"24 Haziran 2018. YSK kararlarına yapılan itirazlar, hukuki bir sonuca ulaşmaz. Avukatlar sahne arkasında 'tükendik' der. Kılıçdaroğlu'nun gece yarısı konuşması, 'mücadele' söylemiyle AKP'ye bir kez daha meşruiyet kazandırır." },
+  { sezon:14, bolum:6, baslik:"Yeni Parti", chapter:"Çift: Akşener'in Çıkışı ve İYİ Parti / Altı Ok'a Beş Yıldız", ozet:"CHP, İYİ Parti ile ittifak yaparak muhalefeti böler ve AKP'nin işini kolaylaştırır.", detay:"25 Ekim 2017 - 2018. Meral Akşener'in partisi kurmasıyla CHP, 'Millet İttifakı' adı altında yeni bir cephe açar ama bu ittifak, AKP'ye karşı ortak bir aday çıkaramaz ve kendi içinde çatırdar." },
+  { sezon:14, bolum:7, baslik:"Gelecek ve DEVA'nın Sinyalleri", chapter:"Tek: Dervişoğlu ve Babacan'ın Telefonları", ozet:"CHP, diğer partilerle masaya oturarak AKP'ye karşı cephe gibi görünür ama aslında AKP'nin istediği 'parçalı muhalefet' tablosunu oluşturur.", detay:"2018-2019. DEVA ve GP ile yapılan gizli görüşmeler, AKP'ye karşı somut bir strateji üretmez; sadece seçmen kafasını karıştırır." },
+  { sezon:14, bolum:12, baslik:"Adalet Yürüyüşü (Flashback)", chapter:"Tek: Ankara'dan İstanbul'a 450 KM", ozet:"Adalet Yürüyüşü'nün tüm hikayesi tek bir chapter'da özetlenir. Yürüyüşten başka bir şey olmaz; siyasi bir sonuç çıkmaz.", detay:"15 Haziran - 9 Temmuz 2017. Flashback bölümü. Yürüyüşün başlangıcı, süreci ve Maltepe'deki bitişi anlatılır. Ama sonuçta hiçbir şey değişmez. AKP, bu eylemi kendi meşruiyetine yorar." },
+
+  // S15 (2019–2021)
+  { sezon:15, bolum:1, baslik:"İstanbul ve Ankara Seferberliği", chapter:"Çift: Mansur'un Rüzgarı / Ekrem'in Adım Adım", ozet:"CHP, yerel seçimleri kazanır ama bu zaferi AKP'yi dizayn etmek için kullanır.", detay:"31 Mart 2019. Ekrem ve Mansur kazanır, ancak CHP genel merkezi bu başarıları 'sistem içi' bir meşruiyete dönüştürür. AKP, bu belediyeler aracılığıyla kendi hizmet anlayışını meşrulaştırmaya devam eder." },
+  { sezon:15, bolum:4, baslik:"31 Mart Gecesi", chapter:"Tek: İstanbul'un Kaderi", ozet:"CHP, İstanbul'u kazanır ama bu sonucu AKP'ye karşı değil, AKP'nin kendi kuralları içinde elde eder.", detay:"31 Mart 2019. İmamoğlu'nun az farkla önde olduğu gece, CHP itiraz etmek yerine sonucu bekler. AKP, bu süreçte 'sandık güvenliği' söylemini kendi lehine çevirir." },
+  { sezon:15, bolum:6, baslik:"İptal ve Yeniden Seçim", chapter:"Çift: YSK'nın İkinci Kararı / Mazbatanın Geri Alınması", ozet:"YSK'nın iptal kararına CHP sert çıkar ama sonuçta yeniden seçimi kabullenir ve AKP'nin meşruiyetini pekiştirir.", detay:"6 Mayıs - 23 Haziran 2019. Ekrem'in 'Her şey çok güzel olacak' monoloğu, CHP'nin yeni dilini gösterir: kazanmak değil, kazanılmış gibi görünmek. AKP, bu süreçte 'hakem' rolünü oynar." },
+  { sezon:15, bolum:10, baslik:"Pandemi ve Sessizlik", chapter:"Tek: Kemal Bey'in Maskeli Toplantısı", ozet:"Pandemi döneminde CHP, siyaseti tamamen durdurur ve AKP'nin aldığı tüm kararlara onay verir.", detay:"2020-2021. Salgın yönetiminde CHP'den gelen eleştiriler, sadece 'maske dağıtımı' seviyesinde kalır. AKP, bu dönemde hiçbir siyasi muhalefetle karşılaşmadan istediği düzenlemeleri yapar." },
+
+  // S16 (2022–2023)
+  { sezon:16, bolum:1, baslik:"Altılı Masa", chapter:"Çift: Ortak Aday Pazarlığı / Cumartesi Toplantıları", ozet:"CHP ve ittifak ortakları, aday konusunda aylarca tartışır; bu süreç AKP'ye hazırlık için bolca zaman verir.", detay:"2022-2023. Her hafta yapılan ama sonuca varılamayan toplantılar, muhalefeti yıpratır. AKP, bu sırada kendi seçim stratejisini kusursuzca inşa eder." },
+  { sezon:16, bolum:7, baslik:"Adayın İlanı", chapter:"Tek: Kemal Bey'in İsim Zarfı", ozet:"CHP, diğer liderleri Kılıçdaroğlu'nda birleştirmek zorunda kalır; bu karar, ittifakı içten çökertir.", detay:"Mart 2023. Akşener'in masayı terk etmesiyle, CHP'nin 'ortak aday' stratejisi iflas eder. AKP, bölünmüş muhalefet karşısında rahatlar." },
+  { sezon:16, bolum:12, baslik:"14 Mayıs Gecesi", chapter:"Çift: Anketlerin Yalanları / Kılıçdaroğlu'nun Gece Yarısı", ozet:"CHP, umutları yükseltir ama kaybedince de bunu 'mücadele' olarak sunup AKP zaferini taçlandırır.", detay:"14 Mayıs 2023. Sandıklar kapanır, anketler yanıltır. Kılıçdaroğlu, gece yarısı 'mücadeleye devam' diyerek perdeyi kapatır. AKP, bu konuşmayı 'demokratik olgunluk' olarak yorumlar ve meşruiyetini perçinler." },
+
+  // S17 (2024)
+  { sezon:17, bolum:1, baslik:"31 Mart 2024", chapter:"Tek: CHP'nin Tarihi Zaferi", ozet:"CHP, %37.8 oyla birinci parti olur ama bu zafer sistem içinde eritilir.", detay:"31 Mart 2024. CHP yerel seçimlerde tarihi bir başarı elde eder. Ama dizi, bu zaferin nasıl 'sistem içi' bir meşruiyete dönüştüğünü ve AKP'ye karşı stratejik bir avantaja çevrilemediğini anlatır." },
+
+  // S18 (2025–2026) – Final
+  { sezon:18, bolum:1, baslik:"Kurultay Süreci", chapter:"Çift: Delege Seçimleri / Kongre Takvimi", ozet:"CHP'de olağan kurultay süreci başlar; parti içi iktidar mücadelesi dışarıya zayıf görüntü verir.", detay:"Ağustos-Kasım 2025. Delege seçimleri ve kongre takvimi tartışmaları, parti içindeki bölünmeleri dışarıya yansıtır. AKP bu kargaşadan beslenir." },
+  { sezon:18, bolum:3, baslik:"Kurultay ve İptal Davaları", chapter:"Tek: 38. Olağan Kurultay", ozet:"Yapılan kurultayın iptali için açılan davalar, CHP'nin iç çürümesini vurgular.", detay:"21 Eylül 2025. 38. Olağan Kurultay'ın iptal davaları, partinin hukuk mücadelesinde ne kadar etkisiz olduğunu gösterir. Statüko korunur." },
+  { sezon:18, bolum:4, baslik:"39. Olağan Kurultay", chapter:"Tek: Yeni Program, Yeni Yönetim", ozet:"Yenilenen parti programı ve genel başkan seçimi, aslında aynı statükonun devamıdır.", detay:"28-30 Kasım 2025. Özgür Özel yeniden genel başkan seçilir. 17 yıl sonra yenilenen program, 'değişim' gibi sunulsa da, özünde aynı statüko ortağı rolü devam eder." },
+  { sezon:18, bolum:6, baslik:"Yeni Parti (FİNAL)", chapter:"Çift: Özgür Özel'in Vedası / Kılıçdaroğlu'nun Dönüşü", ozet:"Dizinin finali: CHP yine kendi içinde bölünür, yeni bir parti kurulur ve eski lider geri döner. Kısır döngü nihayetlenir.", detay:"2026. Özgür Özel CHP'ye veda edip yeni bir parti kurar. Mahkeme kararıyla Kemal Kılıçdaroğlu yeniden genel başkan olur. Dizi, 'statüko ortağı' rolünün en net şekilde görüldüğü bu finalde, muhalefetin aslında kendi kendini nasıl bitirdiğini hicveder. Jenerik hüzünlü bir müzikle akar." }
+];
+
+// —————————————————————————————————————————————————
+//  UYGULAMA
+// —————————————————————————————————————————————————
+
+let currentFilter = 'all';
+let currentPage = 1;
+const perPage = 6;
+
+function renderFilters() {
+  const seasons = [...new Set(episodes.map(e => e.sezon))].sort((a,b)=>a-b);
+  const nav = document.getElementById('filterNav');
+  nav.innerHTML = `<button class="filter-btn active" data-sezon="all">Tüm Sezonlar</button>
+    ${seasons.map(s => `<button class="filter-btn" data-sezon="${s}">Sezon ${s}</button>`).join('')}`;
+  nav.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.sezon;
+    currentPage = 1;
+    render();
+  });
+}
+
+function renderEpisodes(list) {
+  const grid = document.getElementById('episodeGrid');
+  if (list.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:#6c7a8d;">Bu sezonda bölüm bulunamadı.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((ep, idx) => {
+    const chapterShort = ep.chapter.length > 28 ? ep.chapter.slice(0,28)+'…' : ep.chapter;
+    const isDouble = ep.chapter.includes('Çift');
+    return `
+      <div class="episode-card" data-id="${ep.sezon}-${ep.bolum}">
+        <div class="card-thumb">
+          <span class="season-badge">S${ep.sezon} · B${ep.bolum}</span>
+          <span class="chapter-tag">${isDouble ? '⚡ Çift Perde' : '● Tek Perde'}</span>
+          <span class="thumb-icon">🎬</span>
+        </div>
+        <div class="card-body">
+          <div class="ep-title">${ep.baslik}</div>
+          <div class="ep-meta">
+            <span>Sezon ${ep.sezon}</span>
+            <span>Bölüm ${ep.bolum}</span>
+          </div>
+          <div class="ep-excerpt">${ep.ozet}</div>
+          <div class="click-hint">↻ Detaylar için tıkla</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('.episode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = card.dataset.id;
+      const ep = episodes.find(e => `${e.sezon}-${e.bolum}` === id);
+      if (ep) openModal(ep);
+    });
+  });
+}
+
+function renderPagination(totalItems) {
+  const totalPages = Math.ceil(totalItems / perPage) || 1;
+  const container = document.getElementById('pagination');
+  if (totalPages <= 1) { container.innerHTML = ''; return; }
+  let html = `<button class="page-btn ${currentPage===1?'disabled':''}" data-page="prev">‹</button>`;
+  for (let i=1; i<=totalPages; i++) {
+    html += `<button class="page-btn ${i===currentPage?'active-page':''}" data-page="${i}">${i}</button>`;
+  }
+  html += `<button class="page-btn ${currentPage===totalPages?'disabled':''}" data-page="next">›</button>`;
+  container.innerHTML = html;
+
+  container.addEventListener('click', e => {
+    const btn = e.target.closest('.page-btn');
+    if (!btn || btn.classList.contains('disabled')) return;
+    const page = btn.dataset.page;
+    const total = Math.ceil(totalItems / perPage);
+    if (page === 'prev' && currentPage > 1) currentPage--;
+    else if (page === 'next' && currentPage < total) currentPage++;
+    else if (!isNaN(page)) currentPage = parseInt(page);
+    else return;
+    render();
+  });
+}
+
+function render() {
+  let filtered = currentFilter === 'all' ? episodes : episodes.filter(e => e.sezon === parseInt(currentFilter));
+  const total = filtered.length;
+  const start = (currentPage-1) * perPage;
+  const end = Math.min(start+perPage, total);
+  const pageItems = filtered.slice(start, end);
+  renderEpisodes(pageItems);
+  renderPagination(total);
+}
+
+// — MODAL —
+function openModal(ep) {
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalSeason').textContent = `Sezon ${ep.sezon} · Bölüm ${ep.bolum}`;
+  document.getElementById('modalTitle').textContent = ep.baslik;
+  document.getElementById('modalChapter').textContent = `📖 ${ep.chapter}`;
+  document.getElementById('modalBody').innerHTML = `<strong>📌 Özet:</strong> ${ep.ozet}<br><br><strong>🎭 Perde Arkası (Hiciv):</strong><br>${ep.detay}`;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// — BAŞLAT —
+renderFilters();
+render();
+</script>
+</body>
+</html>
